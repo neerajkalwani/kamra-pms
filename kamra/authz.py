@@ -113,6 +113,9 @@ SCOPED_ARGS = {
 	"ticket": ("Service Ticket",),
 	"account": ("City Ledger Account",),
 	"connection": ("Channel Manager Connection", "Channel Provider Connection"),
+	# hotel phones (kamra.phones)
+	"wakeup": ("Wake-up Call",), "phone_call": ("Phone Call",), "phone_rate": ("Phone Rate",),
+	"phone_extension": ("Phone Extension",), "emergency_call": ("Phone Emergency Call",),
 	# chain-wide: checked by stay history (assert_guest_access), not a link
 	"guest": ("Guest",),
 }
