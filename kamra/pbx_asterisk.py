@@ -125,6 +125,9 @@ class AsteriskAdapter(PbxAdapter):
 		url = self._base() + path
 		try:
 			with requests.Session() as s:
+				# a proxy from HTTP(S)_PROXY would be what is connected to, so the
+				# guard could not see the real address: no proxies
+				s.trust_env = False
 				guard = _guarded_adapter(private_ok=private_allowed())
 				s.mount("http://", guard)
 				s.mount("https://", guard)
