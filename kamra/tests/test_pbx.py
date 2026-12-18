@@ -13,7 +13,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
 from typing import ClassVar
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import frappe
 import requests
@@ -324,6 +324,17 @@ class HotelPhonesTestCase(AuditTestCase):
 		self.assertFalse(result.ok)
 		self.assertIn("500", result.message)
 		self.assertNotIn("ami-secret-token", result.message)
+
+	def test_an_environment_proxy_does_not_skip_the_guard(self):
+		sock = MagicMock()
+		sock.getpeername.return_value = ("127.0.0.1", 8088)
+		frappe.db.set_value(pbx.SYSTEM, {"property": PROP_A}, {"adapter": "asterisk", "url": "http://8.8.8.8:8088/ari"})
+		with patch.dict("os.environ", {"HTTP_PROXY": "http://proxy.example.com:3128",
+		                               "HTTPS_PROXY": "http://proxy.example.com:3128"}), \
+				patch("urllib3.util.connection.create_connection", return_value=sock):
+			result = AsteriskAdapter(self.system()).health(PROP_A)
+		self.assertFalse(result.ok)
+		sock.sendall.assert_not_called()
 
 	def test_phone_options_cannot_change_who_may_call_what(self):
 		for text in ("context=from-internal", "allow=ulaw\nset_var=KAMRA_LEVEL_101=3", 'callerid="Reception" <100>',
